@@ -703,20 +703,19 @@ ClusterKV等方法中的离散运算和MagicPIG算法在计算图中产生不连
 具体到因果自注意力机制，在训练和预填充阶段，批量矩阵乘法和注意力计算表现出较高的算术强度，使得这些阶段在现代加速器上具有计算约束。相比之下，自回归解码变得内存带宽受限，因为它每次前向传递生成一个令牌，同时需要加载整个键值缓存，从而导致算术强度低。这导致了不同的优化目标——降低训练和预填充期间的计算成本，同时减少解码期间的内存访问。</li>
 </ul>
 <h2 id="整体框架">整体框架
-</h2><p><img src="/7fab9gum/%E6%9E%B6%E6%9E%84.png"
-	width="1661"
-	height="472"
-	srcset="/7fab9gum/%E6%9E%B6%E6%9E%84_hu_9498cbe6a85b4466.png 480w, /7fab9gum/%E6%9E%B6%E6%9E%84_hu_26ea0bff26762e8a.png 1024w"
-	loading="lazy"
-	
-		alt="架构"
-	
-	
-		class="gallery-image" 
-		data-flex-grow="351"
-		data-flex-basis="844px"
-	
-><br>
+</h2><p><img src="/7fab9gum/%E6%9E%B6%E6%9E%84_hu_26ea0bff26762e8a.png"
+    width="1024"
+    height="291"
+    srcset="/7fab9gum/%E6%9E%B6%E6%9E%84_hu_64a6a25710f8eaac.webp 480w, /7fab9gum/%E6%9E%B6%E6%9E%84_hu_fedc21af6914c6d.webp 1024w"
+    loading="lazy"
+    alt="架构"
+    
+        class="gallery-image"
+        data-flex-grow="351"
+        data-flex-basis="844px"
+    
+>
+<br>
 左图：框架通过三个并行注意力分支处理输入序列：对于给定的查询，前面的键和值被处理为粗粒度模式的压缩注意力，重要标记块的选择注意力，以及本地上下文的滑动注意力。右图：每个分支产生的不同注意力模式的可视化。绿色区域表示需要计算注意力分数的区域，而白色区域表示可以跳过的区域。</p>
 $$\~{k_t}={f_K(q_t,k_{:t},v_{:t})}, \~{V_t}={f_v(q_t,k_{:t},v_{:t})}$$$${o^*_t}=Attn(q_t,\~{K_t},\~{V_t})$$$${o^*_t}=\sum_{c∈𝒞}g^c_t·Attn(q_t,\~{k_t}^c, \~{V_t}^c)$$$$N_t=\sum_{c∈𝒞}size[\~{k_t}^c]$$<p>
 通过确保$N_t≪t$来保持高稀疏率。<br>
@@ -724,35 +723,33 @@ $$\~{k_t}={f_K(q_t,k_{:t},v_{:t})}, \~{V_t}={f_v(q_t,k_{:t},v_{:t})}$$$${o^*_t}=
 <h2 id="内核设计">内核设计
 </h2><p>为了在训练和预填充过程中实现FlashAttention级别的加速，在Triton上实现了硬件对齐的稀疏注意力内核。鉴于MHA是内存密集型且解码效率低下的，本文专注于具有共享KV缓存的架构，如GQA和MQA，遵循当前最先进的LLM。虽然压缩和滑动窗口注意力计算很容易与现有的 FlashAttention-2内核兼容，但本文引入了稀疏选择注意力的专用内核设计。如果遵循FlashAttention 将时间连续查询块加载到SRAM中的策略，这将导致内存访问效率低下，因为块内的查询可能需要不相交的KV块。为了解决这个问题，关键优化在于不同的查询分组策略：对于查询序列上的每个位置，将GQA组中的所有查询头（它们共享相同的稀疏KV块）加载到SRAM中。 如图，说明了前向传递实现。
 <img src="/7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1.png"
-	width="830"
-	height="721"
-	srcset="/7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1_hu_291b28c9c7fc7a98.png 480w, /7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1_hu_c4de48da4fff622d.png 1024w"
-	loading="lazy"
-	
-		alt="内核设计"
-	
-	
-		class="gallery-image" 
-		data-flex-grow="115"
-		data-flex-basis="276px"
-	
-><br>
+    width="830"
+    height="721"
+    srcset="/7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1_hu_61e3045644c2ed66.webp 480w, /7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1_hu_91930395cc278783.webp 830w"
+    loading="lazy"
+    alt="内核设计"
+    
+        class="gallery-image"
+        data-flex-grow="115"
+        data-flex-basis="276px"
+    
+>
+<br>
 内核按GQA组加载查询（Grid Loop），获取相应的稀疏KV块（Inner Loop），并在SRAM上进行注意力计算。绿色块表示SRAM上的数据，而蓝色块表示HBM上的数据。</p>
 <h1 id="性能">性能
-</h1><p><img src="/7fab9gum/%E6%80%A7%E8%83%BD.png"
-	width="1163"
-	height="698"
-	srcset="/7fab9gum/%E6%80%A7%E8%83%BD_hu_604c6c50e679d8b8.png 480w, /7fab9gum/%E6%80%A7%E8%83%BD_hu_f9693de1378a01c8.png 1024w"
-	loading="lazy"
-	
-		alt="性能"
-	
-	
-		class="gallery-image" 
-		data-flex-grow="166"
-		data-flex-basis="399px"
-	
-><br>
+</h1><p><img src="/7fab9gum/%E6%80%A7%E8%83%BD_hu_f9693de1378a01c8.png"
+    width="1024"
+    height="615"
+    srcset="/7fab9gum/%E6%80%A7%E8%83%BD_hu_27a9dbe2f436abc1.webp 480w, /7fab9gum/%E6%80%A7%E8%83%BD_hu_cb72b366eb1046d5.webp 1024w"
+    loading="lazy"
+    alt="性能"
+    
+        class="gallery-image"
+        data-flex-grow="166"
+        data-flex-basis="399px"
+    
+>
+<br>
 左图：在一般、长上下文和推理任务中都比全注意力好。右图：在解码、前向传播和后向传播上都提速明显。</p>
 <h1 id="总结">总结
 </h1><p>本文提出了NSA，这是一种硬件对齐的稀疏注意力架构，用于高效的长上下文建模。通过在可训练架构中将分层token压缩与分块token选择集成在一起，架构实现了加速训练和推理，同时保持了全注意力性能。</p>

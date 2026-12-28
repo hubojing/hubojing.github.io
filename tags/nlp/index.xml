@@ -40,30 +40,36 @@ NAACL-HLT会议-NLP顶会
 &lt;/h1&gt;&lt;p&gt;　　两阶段：预训练+微调。
 　　预训练阶段，模型在不同的预训练任务中使用未标注数据训练。
 　　微调阶段，首先使用预训练参数初始化，所有的参数使用下游任务中的标注数据进行微调。即使每一个下游任务使用相同的预训练参数初始化，它们还是有单独的微调模型。如图为一个问答示例。
-&lt;img src=&#34;https://hubojing.github.io/images/BERT%e6%9e%b6%e6%9e%84%e5%9b%be.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;BERT&#34;
-	
-	
+&lt;img src=&#34;https://hubojing.github.io/derived/9ff8d911d6f5.png&#34;
+    width=&#34;956&#34;
+    height=&#34;541&#34;
+    srcset=&#34;https://hubojing.github.io/derived/9ff8d911d6f5_hu_ebd7a775138035e1.webp 480w, https://hubojing.github.io/derived/9ff8d911d6f5_hu_29182816dfe96cd3.webp 956w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;BERT&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;176&#34;
+        data-flex-basis=&#34;424px&#34;
+    
 &gt;
+
 　　记层数（Transformer块）为L，隐藏层为H，自注意力头数量为A。实验有两种模型规模：一种是$BERT_{BASE}$（L=12，H=768，A=12，总参数为110M）；另一种是$BERT_{LARGE}$（L=24，H=1024，A=16，总参数为340M）。
 　　为压缩目的，$BERT_{BASE}$选择了和Open AI一样的模型规模。但是BERT Transformer使用了双向自注意力，GPT Transformer使用的是受限的自注意力，它的每个token只能获取它左边的上下文。
 　　每一个token都以[CLS]开头。句子对会一起打包到一个序列中，分割句子使用两种方式。一是使用token[SEP]，二是在每个token中加入一个学习过的embedding表示它属于句子A还是句子B。如图1所示，输入embedding记为E，最后隐藏向量的[CLS]记为C，第i个输入token的最后的隐藏向量记为$T_i$。
 对于给定的标记，其输入表示是通过对相应的标记、段和位置嵌入求和来构建的。这种结构的可视化可以在图2中看到。
-&lt;img src=&#34;https://hubojing.github.io/images/BERT%e8%be%93%e5%85%a5%e8%a1%a8%e7%a4%ba.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;BERT输入表示&#34;
-	
-	
-&gt;&lt;/p&gt;
+&lt;img src=&#34;https://hubojing.github.io/derived/df14df8d4e2e.png&#34;
+    width=&#34;928&#34;
+    height=&#34;314&#34;
+    srcset=&#34;https://hubojing.github.io/derived/df14df8d4e2e_hu_7db59ec6d2b450f1.webp 480w, https://hubojing.github.io/derived/df14df8d4e2e_hu_97725044cc8fbb5c.webp 928w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;BERT输入表示&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;295&#34;
+        data-flex-basis=&#34;709px&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h2 id=&#34;预训练bert&#34;&gt;预训练BERT
 &lt;/h2&gt;&lt;h3 id=&#34;任务1masked-lm&#34;&gt;任务1：Masked LM
 &lt;/h3&gt;&lt;p&gt;　　随机掩盖掉部分输入的tokens，然后预测这些被掩盖的tokens。这个过程记为“masked LM”(MLM)，类似于文学里的完形填空。与掩码标记对应的最终隐藏向量被送到词汇表上的softmax输出，就像在标准 LM 中一样。本文选择15%的tokens进行掩盖。由于[MASK] token在微调阶段不存在，所以预训练阶段和微调阶段不匹配。为了减轻影响，当选中第i个token时，按三条规则进行掩码：
@@ -88,16 +94,19 @@ NAACL-HLT会议-NLP顶会
 &lt;p&gt;　　&lt;strong&gt;CRF++笔记。&lt;/strong&gt;&lt;/p&gt;
  &lt;/div&gt;
 &lt;h1 id=&#34;nlp引入&#34;&gt;NLP引入
-&lt;/h1&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/%5cimages%5cCRF&amp;#43;&amp;#43;_NLP%e6%b5%81%e7%a8%8b.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;NLP流程&#34;
-	
-	
+&lt;/h1&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/derived/5909f80c1181.png&#34;
+    width=&#34;499&#34;
+    height=&#34;405&#34;
+    srcset=&#34;https://hubojing.github.io/derived/5909f80c1181_hu_f041d5c7123d34b.webp 480w, https://hubojing.github.io/derived/5909f80c1181_hu_c2a1103d6ff7e0ed.webp 499w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;NLP流程&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;123&#34;
+        data-flex-basis=&#34;295px&#34;
+    
 &gt;
+
 　　句法分析是NLP任务的核心，NER是句法分析的基础。NER任务用于识别文本中的人名（PER）、地名（LOC）等具有特定意义的实体。非实体用O来表示。&lt;/p&gt;
 &lt;h1 id=&#34;crf&#34;&gt;CRF
 &lt;/h1&gt;&lt;p&gt;　　Conditional Random Field，条件随机场，一种机器学习模型，广泛用于NLP文本标注领域。
@@ -162,27 +171,25 @@ NAACL-HLT会议-NLP顶会
 &lt;h1 id=&#34;独热编码one-hot-encoding&#34;&gt;独热编码（One-Hot Encoding）
 &lt;/h1&gt;&lt;p&gt;思想：将一个词表示成很长的向量，该向量的维度是整个词表的大小。对某一具体词，除了该词编号的维度为1，其余都为0。
 &lt;img src=&#34;https://github.com/hubojing/BlogImages/blob/master/%e8%af%8d%e7%9a%84%e5%90%91%e9%87%8f%e8%a1%a8%e7%a4%ba%e6%96%b9%e6%b3%95%e2%80%94%e2%80%94%e7%8b%ac%e7%83%ad%e7%bc%96%e7%a0%81.png?raw=true&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;独热编码&#34;
-	
-	
-&gt;&lt;/p&gt;
+    
+    
+    
+    loading=&#34;lazy&#34;
+    alt=&#34;独热编码&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h1 id=&#34;词袋模型bag-of-words-bow&#34;&gt;词袋模型（Bag-of-Words, BoW）
 &lt;/h1&gt;&lt;p&gt;思想：将文本视为装词的袋子，不考虑词的上下文关系和顺序，只记录每个词在该文本（词袋）中出现的次数。
 &lt;img src=&#34;https://github.com/hubojing/BlogImages/blob/master/%e8%af%8d%e7%9a%84%e5%90%91%e9%87%8f%e8%a1%a8%e7%a4%ba%e6%96%b9%e6%b3%95%e2%80%94%e2%80%94%e8%af%8d%e8%a2%8b%e6%a8%a1%e5%9e%8b.png?raw=true&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;词袋模型&#34;
-	
-	
-&gt;&lt;/p&gt;
+    
+    
+    
+    loading=&#34;lazy&#34;
+    alt=&#34;词袋模型&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h1 id=&#34;词向量词嵌入word-embedding&#34;&gt;词向量/词嵌入（Word Embedding）
 &lt;/h1&gt;&lt;p&gt;上面对词的表示方法没有考虑语义层面信息。为表示词与词之间的语义相似程度，提出词的分布式表示，即基于上下文的稠密向量表示法，通常称为词向量或词嵌入（Word Embedding）。
 产生词向量的手段：&lt;/p&gt;
@@ -199,26 +206,24 @@ NAACL-HLT会议-NLP顶会
 &lt;/h2&gt;&lt;p&gt;思想：与CBoW思想刚好相反，它用中心词来预测上下文词。先通过中心词的独热表示从词向量矩阵中得到中心词的词向量，得到投影层，再经过一层Softmax得到输出，输出的每一维中代表某个词作为输入中心词的上下文出现的概率。&lt;/p&gt;
 &lt;p&gt;这两种模型都包含三层，输入层、投影层、输出层：
 &lt;img src=&#34;https://github.com/hubojing/BlogImages/blob/master/%e8%af%8d%e7%9a%84%e5%90%91%e9%87%8f%e8%a1%a8%e7%a4%ba%e6%96%b9%e6%b3%95%e2%80%94%e2%80%94Word2Vec.png?raw=true&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;Word2Vec&#34;
-	
-	
-&gt;&lt;/p&gt;
+    
+    
+    
+    loading=&#34;lazy&#34;
+    alt=&#34;Word2Vec&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;p&gt;训练好的词向量中，具有一定的空间平移性。
 &lt;img src=&#34;https://github.com/hubojing/BlogImages/blob/master/%e8%af%8d%e7%9a%84%e5%90%91%e9%87%8f%e8%a1%a8%e7%a4%ba%e6%96%b9%e6%b3%95%e2%80%94%e2%80%94%e7%a9%ba%e9%97%b4%e5%b9%b3%e7%a7%bb%e6%80%a7.png?raw=true&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;空间平移性&#34;
-	
-	
-&gt;&lt;/p&gt;
+    
+    
+    
+    loading=&#34;lazy&#34;
+    alt=&#34;空间平移性&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;p&gt;如图，Rome和Italy之间存在is-capital-of关系，而Paris和France也同样存在。可以理解为知识图谱中的relation，即（Rome, is-capital-of, Italy）和（Paris, is-capital-of, France）。
 通过两对在语义上关系相同的词向量相减可得相似结果，这种连续向量可近似地平移到其它具有类似关系的两个词向量之间。
 如：

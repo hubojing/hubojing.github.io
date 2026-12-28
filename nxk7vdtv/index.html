@@ -703,30 +703,36 @@ NAACL-HLT会议-NLP顶会
 </h1><p>　　两阶段：预训练+微调。
 　　预训练阶段，模型在不同的预训练任务中使用未标注数据训练。
 　　微调阶段，首先使用预训练参数初始化，所有的参数使用下游任务中的标注数据进行微调。即使每一个下游任务使用相同的预训练参数初始化，它们还是有单独的微调模型。如图为一个问答示例。
-<img src="/images/BERT%e6%9e%b6%e6%9e%84%e5%9b%be.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="BERT"
-	
-	
+<img src="/derived/9ff8d911d6f5.png"
+    width="956"
+    height="541"
+    srcset="/derived/9ff8d911d6f5_hu_ebd7a775138035e1.webp 480w, /derived/9ff8d911d6f5_hu_29182816dfe96cd3.webp 956w"
+    loading="lazy"
+    alt="BERT"
+    
+        class="gallery-image"
+        data-flex-grow="176"
+        data-flex-basis="424px"
+    
 >
+
 　　记层数（Transformer块）为L，隐藏层为H，自注意力头数量为A。实验有两种模型规模：一种是$BERT_{BASE}$（L=12，H=768，A=12，总参数为110M）；另一种是$BERT_{LARGE}$（L=24，H=1024，A=16，总参数为340M）。
 　　为压缩目的，$BERT_{BASE}$选择了和Open AI一样的模型规模。但是BERT Transformer使用了双向自注意力，GPT Transformer使用的是受限的自注意力，它的每个token只能获取它左边的上下文。
 　　每一个token都以[CLS]开头。句子对会一起打包到一个序列中，分割句子使用两种方式。一是使用token[SEP]，二是在每个token中加入一个学习过的embedding表示它属于句子A还是句子B。如图1所示，输入embedding记为E，最后隐藏向量的[CLS]记为C，第i个输入token的最后的隐藏向量记为$T_i$。
 对于给定的标记，其输入表示是通过对相应的标记、段和位置嵌入求和来构建的。这种结构的可视化可以在图2中看到。
-<img src="/images/BERT%e8%be%93%e5%85%a5%e8%a1%a8%e7%a4%ba.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="BERT输入表示"
-	
-	
-></p>
+<img src="/derived/df14df8d4e2e.png"
+    width="928"
+    height="314"
+    srcset="/derived/df14df8d4e2e_hu_7db59ec6d2b450f1.webp 480w, /derived/df14df8d4e2e_hu_97725044cc8fbb5c.webp 928w"
+    loading="lazy"
+    alt="BERT输入表示"
+    
+        class="gallery-image"
+        data-flex-grow="295"
+        data-flex-basis="709px"
+    
+>
+</p>
 <h2 id="预训练bert">预训练BERT
 </h2><h3 id="任务1masked-lm">任务1：Masked LM
 </h3><p>　　随机掩盖掉部分输入的tokens，然后预测这些被掩盖的tokens。这个过程记为“masked LM”(MLM)，类似于文学里的完形填空。与掩码标记对应的最终隐藏向量被送到词汇表上的softmax输出，就像在标准 LM 中一样。本文选择15%的tokens进行掩盖。由于[MASK] token在微调阶段不存在，所以预训练阶段和微调阶段不匹配。为了减轻影响，当选中第i个token时，按三条规则进行掩码：

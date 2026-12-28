@@ -45,20 +45,19 @@ ClusterKV等方法中的离散运算和MagicPIG算法在计算图中产生不连
 具体到因果自注意力机制，在训练和预填充阶段，批量矩阵乘法和注意力计算表现出较高的算术强度，使得这些阶段在现代加速器上具有计算约束。相比之下，自回归解码变得内存带宽受限，因为它每次前向传递生成一个令牌，同时需要加载整个键值缓存，从而导致算术强度低。这导致了不同的优化目标——降低训练和预填充期间的计算成本，同时减少解码期间的内存访问。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&#34;整体框架&#34;&gt;整体框架
-&lt;/h2&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/7fab9gum/%E6%9E%B6%E6%9E%84.png&#34;
-	width=&#34;1661&#34;
-	height=&#34;472&#34;
-	srcset=&#34;https://hubojing.github.io/7fab9gum/%E6%9E%B6%E6%9E%84_hu_9498cbe6a85b4466.png 480w, https://hubojing.github.io/7fab9gum/%E6%9E%B6%E6%9E%84_hu_26ea0bff26762e8a.png 1024w&#34;
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;架构&#34;
-	
-	
-		class=&#34;gallery-image&#34; 
-		data-flex-grow=&#34;351&#34;
-		data-flex-basis=&#34;844px&#34;
-	
-&gt;&lt;br&gt;
+&lt;/h2&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/7fab9gum/%E6%9E%B6%E6%9E%84_hu_26ea0bff26762e8a.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;291&#34;
+    srcset=&#34;https://hubojing.github.io/7fab9gum/%E6%9E%B6%E6%9E%84_hu_64a6a25710f8eaac.webp 480w, https://hubojing.github.io/7fab9gum/%E6%9E%B6%E6%9E%84_hu_fedc21af6914c6d.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;架构&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;351&#34;
+        data-flex-basis=&#34;844px&#34;
+    
+&gt;
+&lt;br&gt;
 左图：框架通过三个并行注意力分支处理输入序列：对于给定的查询，前面的键和值被处理为粗粒度模式的压缩注意力，重要标记块的选择注意力，以及本地上下文的滑动注意力。右图：每个分支产生的不同注意力模式的可视化。绿色区域表示需要计算注意力分数的区域，而白色区域表示可以跳过的区域。&lt;/p&gt;
 $$\~{k_t}={f_K(q_t,k_{:t},v_{:t})}, \~{V_t}={f_v(q_t,k_{:t},v_{:t})}$$$${o^*_t}=Attn(q_t,\~{K_t},\~{V_t})$$$${o^*_t}=\sum_{c∈𝒞}g^c_t·Attn(q_t,\~{k_t}^c, \~{V_t}^c)$$$$N_t=\sum_{c∈𝒞}size[\~{k_t}^c]$$&lt;p&gt;
 通过确保$N_t≪t$来保持高稀疏率。&lt;br&gt;
@@ -66,35 +65,33 @@ $$\~{k_t}={f_K(q_t,k_{:t},v_{:t})}, \~{V_t}={f_v(q_t,k_{:t},v_{:t})}$$$${o^*_t}=
 &lt;h2 id=&#34;内核设计&#34;&gt;内核设计
 &lt;/h2&gt;&lt;p&gt;为了在训练和预填充过程中实现FlashAttention级别的加速，在Triton上实现了硬件对齐的稀疏注意力内核。鉴于MHA是内存密集型且解码效率低下的，本文专注于具有共享KV缓存的架构，如GQA和MQA，遵循当前最先进的LLM。虽然压缩和滑动窗口注意力计算很容易与现有的 FlashAttention-2内核兼容，但本文引入了稀疏选择注意力的专用内核设计。如果遵循FlashAttention 将时间连续查询块加载到SRAM中的策略，这将导致内存访问效率低下，因为块内的查询可能需要不相交的KV块。为了解决这个问题，关键优化在于不同的查询分组策略：对于查询序列上的每个位置，将GQA组中的所有查询头（它们共享相同的稀疏KV块）加载到SRAM中。 如图，说明了前向传递实现。
 &lt;img src=&#34;https://hubojing.github.io/7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1.png&#34;
-	width=&#34;830&#34;
-	height=&#34;721&#34;
-	srcset=&#34;https://hubojing.github.io/7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1_hu_291b28c9c7fc7a98.png 480w, https://hubojing.github.io/7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1_hu_c4de48da4fff622d.png 1024w&#34;
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;内核设计&#34;
-	
-	
-		class=&#34;gallery-image&#34; 
-		data-flex-grow=&#34;115&#34;
-		data-flex-basis=&#34;276px&#34;
-	
-&gt;&lt;br&gt;
+    width=&#34;830&#34;
+    height=&#34;721&#34;
+    srcset=&#34;https://hubojing.github.io/7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1_hu_61e3045644c2ed66.webp 480w, https://hubojing.github.io/7fab9gum/%E5%86%85%E6%A0%B8%E8%AE%BE%E8%AE%A1_hu_91930395cc278783.webp 830w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;内核设计&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;115&#34;
+        data-flex-basis=&#34;276px&#34;
+    
+&gt;
+&lt;br&gt;
 内核按GQA组加载查询（Grid Loop），获取相应的稀疏KV块（Inner Loop），并在SRAM上进行注意力计算。绿色块表示SRAM上的数据，而蓝色块表示HBM上的数据。&lt;/p&gt;
 &lt;h1 id=&#34;性能&#34;&gt;性能
-&lt;/h1&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/7fab9gum/%E6%80%A7%E8%83%BD.png&#34;
-	width=&#34;1163&#34;
-	height=&#34;698&#34;
-	srcset=&#34;https://hubojing.github.io/7fab9gum/%E6%80%A7%E8%83%BD_hu_604c6c50e679d8b8.png 480w, https://hubojing.github.io/7fab9gum/%E6%80%A7%E8%83%BD_hu_f9693de1378a01c8.png 1024w&#34;
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;性能&#34;
-	
-	
-		class=&#34;gallery-image&#34; 
-		data-flex-grow=&#34;166&#34;
-		data-flex-basis=&#34;399px&#34;
-	
-&gt;&lt;br&gt;
+&lt;/h1&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/7fab9gum/%E6%80%A7%E8%83%BD_hu_f9693de1378a01c8.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;615&#34;
+    srcset=&#34;https://hubojing.github.io/7fab9gum/%E6%80%A7%E8%83%BD_hu_27a9dbe2f436abc1.webp 480w, https://hubojing.github.io/7fab9gum/%E6%80%A7%E8%83%BD_hu_cb72b366eb1046d5.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;性能&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;166&#34;
+        data-flex-basis=&#34;399px&#34;
+    
+&gt;
+&lt;br&gt;
 左图：在一般、长上下文和推理任务中都比全注意力好。右图：在解码、前向传播和后向传播上都提速明显。&lt;/p&gt;
 &lt;h1 id=&#34;总结&#34;&gt;总结
 &lt;/h1&gt;&lt;p&gt;本文提出了NSA，这是一种硬件对齐的稀疏注意力架构，用于高效的长上下文建模。通过在可训练架构中将分层token压缩与分块token选择集成在一起，架构实现了加速训练和推理，同时保持了全注意力性能。&lt;/p&gt;
@@ -113,20 +110,19 @@ DeepSeek 2025&lt;/p&gt;
 &lt;/h2&gt;&lt;p&gt;本文介绍了我们第一代生成式推理模型，DeepSeek-R1-Zero和DeepSeek-R1。DeepSeek-R1-Zero是一个无需微调（SFT）作为初始步骤，只通过大规模强化学习（RL）来训练的模型，它展现出强大的推理能力。通过强化学习，DeepSeek-R1-Zero自然涌现出巨大能力和推理行为。然而，它存在可读性差和语言混淆的问题。为了解决这些问题并加强推理性能，我们提出DeepSeek-R1，它在强化学习前融合了多阶段训练和冷启动数据。DeepSeek-R1在推理任务上和OpenAI-o1-1217性能相当。&lt;br&gt;
 这两个模型已开源，并给出了从Qwen和Llama得到的6种尺寸蒸馏版本（1.5B、7B、8B、14B、32B、70B）。&lt;br&gt;
 开源地址：https://github.com/deepseek-ai/DeepSeek-R1&lt;br&gt;
-&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/R1%E6%80%A7%E8%83%BD.png&#34;
-	width=&#34;1154&#34;
-	height=&#34;738&#34;
-	srcset=&#34;https://hubojing.github.io/5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_2b01037862881c85.png 480w, https://hubojing.github.io/5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_dd7b3c01640ab013.png 1024w&#34;
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;R1性能&#34;
-	
-	
-		class=&#34;gallery-image&#34; 
-		data-flex-grow=&#34;156&#34;
-		data-flex-basis=&#34;375px&#34;
-	
-&gt;&lt;/p&gt;
+&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_dd7b3c01640ab013.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;655&#34;
+    srcset=&#34;https://hubojing.github.io/5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_fbf576d12c815027.webp 480w, https://hubojing.github.io/5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_461ddf3a7f44ba62.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;R1性能&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;156&#34;
+        data-flex-basis=&#34;375px&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h2 id=&#34;引言&#34;&gt;引言
 &lt;/h2&gt;&lt;p&gt;贡献点：&lt;/p&gt;
 &lt;ul&gt;
@@ -142,19 +138,18 @@ DeepSeek 2025&lt;/p&gt;
 为了节省强化学习的训练费用，我们采用了GRPO(Group Relative Policy Optimization)。它放弃了通常与策略模型大小相同的critic模型，而是从各组分数中估计基线。&lt;br&gt;
 对于每个问题q，GRPO从老策略$π_{θ_old}$中采样一组输出${o_1, o_2, &amp;hellip;, o_G}$，然后通过最大化下列目标来优化该策略模型$π_θ$：&lt;/p&gt;
 &lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/GRPO.png&#34;
-	width=&#34;1022&#34;
-	height=&#34;225&#34;
-	srcset=&#34;https://hubojing.github.io/5a3f7d1e/GRPO_hu_cd7cae1cfc04fa4b.png 480w, https://hubojing.github.io/5a3f7d1e/GRPO_hu_9da92309fe980a23.png 1024w&#34;
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;GRPO&#34;
-	
-	
-		class=&#34;gallery-image&#34; 
-		data-flex-grow=&#34;454&#34;
-		data-flex-basis=&#34;1090px&#34;
-	
-&gt;&lt;/p&gt;
+    width=&#34;1022&#34;
+    height=&#34;225&#34;
+    srcset=&#34;https://hubojing.github.io/5a3f7d1e/GRPO_hu_af5a8e811cf3ff.webp 480w, https://hubojing.github.io/5a3f7d1e/GRPO_hu_507576637dfddd48.webp 1022w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;GRPO&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;454&#34;
+        data-flex-basis=&#34;1090px&#34;
+    
+&gt;
+&lt;/p&gt;
 $$A_i = \frac{r_i-mean({r_1, r_2, ..., r_G})}{std({r_1, r_2, ..., r_G})}$$&lt;h4 id=&#34;奖励模型&#34;&gt;奖励模型
 &lt;/h4&gt;&lt;p&gt;奖励是训练信号的来源，它决定了RL的优化方向。&lt;br&gt;
 为了训练DeepSeek-R1-Zero，我们采用了一个基于规则的奖励系统，主要由两种类型的奖励组成：&lt;/p&gt;
@@ -188,54 +183,51 @@ $$A_i = \frac{r_i-mean({r_1, r_2, ..., r_G})}{std({r_1, r_2, ..., r_G})}$$&lt;h4
 &lt;h4 id=&#34;性能自我演化过程和顿悟时刻&#34;&gt;性能、自我演化过程和顿悟时刻
 &lt;/h4&gt;&lt;p&gt;性能：
 （这个顿悟时刻写的是aha moment就很啊哈……）&lt;br&gt;
-&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B.png&#34;
-	width=&#34;1160&#34;
-	height=&#34;650&#34;
-	srcset=&#34;https://hubojing.github.io/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_bbf39737b214fee9.png 480w, https://hubojing.github.io/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_c8b1bbb00144931d.png 1024w&#34;
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;训练过程&#34;
-	
-	
-		class=&#34;gallery-image&#34; 
-		data-flex-grow=&#34;178&#34;
-		data-flex-basis=&#34;428px&#34;
-	
+&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_c8b1bbb00144931d.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;574&#34;
+    srcset=&#34;https://hubojing.github.io/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_801c8f921d4c30f.webp 480w, https://hubojing.github.io/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_204a47f302aef423.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;训练过程&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;178&#34;
+        data-flex-basis=&#34;428px&#34;
+    
 &gt;
+
 自我演化过程：
-&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6.png&#34;
-	width=&#34;1160&#34;
-	height=&#34;636&#34;
-	srcset=&#34;https://hubojing.github.io/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_54b5704169e49da2.png 480w, https://hubojing.github.io/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_1b06fb5ad6b6834d.png 1024w&#34;
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;平均回复长度&#34;
-	
-	
-		class=&#34;gallery-image&#34; 
-		data-flex-grow=&#34;182&#34;
-		data-flex-basis=&#34;437px&#34;
-	
+&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_1b06fb5ad6b6834d.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;561&#34;
+    srcset=&#34;https://hubojing.github.io/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_a340d7d01f7f3bea.webp 480w, https://hubojing.github.io/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_55cdb9fbdc5f99f1.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;平均回复长度&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;182&#34;
+        data-flex-basis=&#34;438px&#34;
+    
 &gt;
+
 推理时间增加（平均每个token回复的时长），推理能力也增强。&lt;br&gt;
 其中最显著的是随着测试时间增加，复杂行为的涌现（比如反省）。这个行为是自然而然产生的，而不是显式编码导致的。
 顿悟时刻：
 模型在中间版本突然产生了顿悟。模型学会分配更多的思考时间去重新评估初始策略。&lt;br&gt;
 它强调了强化学习的力量和美：我们不是明确地教授模型如何解决问题，而只是为它提供正确的激励，它自主地开发先进的问题解决策略。
-&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/aha%E6%97%B6%E5%88%BB.png&#34;
-	width=&#34;1131&#34;
-	height=&#34;709&#34;
-	srcset=&#34;https://hubojing.github.io/5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_72d87f3a91cd096.png 480w, https://hubojing.github.io/5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_e14407a780c85c70.png 1024w&#34;
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;aha时刻&#34;
-	
-	
-		class=&#34;gallery-image&#34; 
-		data-flex-grow=&#34;159&#34;
-		data-flex-basis=&#34;382px&#34;
-	
+&lt;img src=&#34;https://hubojing.github.io/5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_e14407a780c85c70.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;642&#34;
+    srcset=&#34;https://hubojing.github.io/5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_f804b24faaa11e14.webp 480w, https://hubojing.github.io/5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_981574b3d163c5d7.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;aha时刻&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;159&#34;
+        data-flex-basis=&#34;382px&#34;
+    
 &gt;
+
 缺点：&lt;br&gt;
 可读性差、语言混淆&lt;br&gt;
 为了解决这些问题，提出了DeepSeek-R1。&lt;/p&gt;

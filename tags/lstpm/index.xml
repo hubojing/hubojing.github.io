@@ -30,16 +30,19 @@
 &lt;/h1&gt;&lt;p&gt;　　现有的基于RNN的方法在对用户的短期偏好建模时，要么忽略了用户的长期偏好，要么忽略了最近访问的兴趣点之间的地理关系，从而使得推荐结果不可靠。（所有基于RNN/LSTM的短期偏好建模方法都存在不能对两个非连续兴趣点之间的关系建模的缺点。）
 　　为此，提出LSTPM（Long- and Short-Term Preference Modeling）架构。&lt;/p&gt;
 &lt;h1 id=&#34;架构&#34;&gt;架构
-&lt;/h1&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/images/LSTPM%e6%9e%b6%e6%9e%84.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;架构&#34;
-	
-	
+&lt;/h1&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/derived/8bc8916eaaca.png&#34;
+    width=&#34;950&#34;
+    height=&#34;620&#34;
+    srcset=&#34;https://hubojing.github.io/derived/8bc8916eaaca_hu_31ebdd775650b887.webp 480w, https://hubojing.github.io/derived/8bc8916eaaca_hu_7f585d2b0b8fdce7.webp 950w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;架构&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;153&#34;
+        data-flex-basis=&#34;367px&#34;
+    
 &gt;
+
 　　它包含三个部分：长期偏好建模、短期偏好建模和预测模块。&lt;/p&gt;
 &lt;h2 id=&#34;长期偏好建模&#34;&gt;长期偏好建模
 &lt;/h2&gt;&lt;p&gt;　　核心：使用非局部神经操作（nonlocal neural operation）建模长期偏好。
@@ -52,16 +55,19 @@ $$y_i = \frac{1}{C(x)}\sum{_{\forall j}f(x_i, x_j)g(x_j)}$$&lt;p&gt;
 &lt;h2 id=&#34;短期偏好建模&#34;&gt;短期偏好建模
 &lt;/h2&gt;&lt;p&gt;　　核心：使用联合方式的地理扩张LSTM建模短期偏好。
 　　RNN本身只能用于序列建模，所以有人提出了跳步RNN。但是跳步RNN总是事先定义好和固定好的。所以提出geo-dilated LSTM根据地理和时间因素，来自动决定使用哪些相关输入。
-&lt;img src=&#34;https://hubojing.github.io/images/LSTPM%e6%9e%b6%e6%9e%842.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;geo-dilated LSTM&#34;
-	
-	
+&lt;img src=&#34;https://hubojing.github.io/derived/5beb4b399e17_hu_321f132f098b66ce.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;293&#34;
+    srcset=&#34;https://hubojing.github.io/derived/5beb4b399e17_hu_8de49823dfcf28a8.webp 480w, https://hubojing.github.io/derived/5beb4b399e17_hu_51c94e839073874e.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;geo-dilated LSTM&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;349&#34;
+        data-flex-basis=&#34;838px&#34;
+    
 &gt;
+
 　　直观地，我们的地理扩张LSTM首先从当前轨迹中挑选poi作为输入，其具有由地理相关性确定的不同跳跃长度，然后通过扩展LSTM方案学习短期用户偏好。具体的算法论文给出了伪代码。&lt;/p&gt;
 &lt;p&gt;　　&lt;strong&gt;关键理解&lt;/strong&gt;：那它究竟是怎么自动确定跳跃长度的呢？
 　　如上图所示，标准的LSTM序列是从l1-&amp;gt;l2-&amp;gt;l3-&amp;gt;l4-&amp;gt;l5。但是加入地理距离后发现，对于l3的前面两个兴趣点l1和l2来说，l1到l3的距离比l1到l2的距离要近，所以留下{l1, l2}路径。依次类推，留下{l1, l2}{l2, l5}路径，也就是两跳。所以，将LSTM设计为两跳。&lt;/p&gt;
@@ -71,16 +77,19 @@ $$y_i = \frac{1}{C(x)}\sum{_{\forall j}f(x_i, x_j)g(x_j)}$$&lt;p&gt;
 &lt;h1 id=&#34;实验&#34;&gt;实验
 &lt;/h1&gt;&lt;h2 id=&#34;数据集&#34;&gt;数据集
 &lt;/h2&gt;&lt;p&gt;　　Foursqure, Gowalla&lt;/p&gt;
-&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/images/LSTPM_datasets.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;数据集&#34;
-	
-	
-&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/derived/134c5b74ae92.png&#34;
+    width=&#34;563&#34;
+    height=&#34;150&#34;
+    srcset=&#34;https://hubojing.github.io/derived/134c5b74ae92_hu_5c1838a92139557.webp 480w, https://hubojing.github.io/derived/134c5b74ae92_hu_b06d4d56db54b974.webp 563w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;数据集&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;375&#34;
+        data-flex-basis=&#34;900px&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h2 id=&#34;基线&#34;&gt;基线
 &lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;LSTM&lt;/li&gt;
@@ -99,49 +108,61 @@ $$y_i = \frac{1}{C(x)}\sum{_{\forall j}f(x_i, x_j)g(x_j)}$$&lt;p&gt;
 &lt;/ul&gt;
 &lt;h2 id=&#34;性能&#34;&gt;性能
 &lt;/h2&gt;&lt;h3 id=&#34;基线对比&#34;&gt;基线对比
-&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/images/LSTPM%e6%80%a7%e8%83%bd.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;性能&#34;
-	
-	
-&gt;&lt;/p&gt;
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/derived/2961cec52081_hu_57359db1a07713b0.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;298&#34;
+    srcset=&#34;https://hubojing.github.io/derived/2961cec52081_hu_49ed4873ce75407c.webp 480w, https://hubojing.github.io/derived/2961cec52081_hu_9b5f6f89a3f5e508.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;性能&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;343&#34;
+        data-flex-basis=&#34;824px&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h3 id=&#34;消融实验&#34;&gt;消融实验
-&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/images/LSTPM%e8%87%aa%e8%ba%ab%e5%af%b9%e6%af%94.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;消融实验&#34;
-	
-	
-&gt;&lt;/p&gt;
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/derived/5f57a7d474a4_hu_30ddb6cb48dc4e9b.png&#34;
+    width=&#34;1024&#34;
+    height=&#34;193&#34;
+    srcset=&#34;https://hubojing.github.io/derived/5f57a7d474a4_hu_6e9cc368ca608e14.webp 480w, https://hubojing.github.io/derived/5f57a7d474a4_hu_26a9ae78c77b4cbc.webp 1024w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;消融实验&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;530&#34;
+        data-flex-basis=&#34;1273px&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h3 id=&#34;参数分析&#34;&gt;参数分析
-&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/images/LSTPM%e5%8f%82%e6%95%b0%e5%88%86%e6%9e%90.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;参数分析&#34;
-	
-	
-&gt;&lt;/p&gt;
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/derived/b9d99935e59d.png&#34;
+    width=&#34;581&#34;
+    height=&#34;305&#34;
+    srcset=&#34;https://hubojing.github.io/derived/b9d99935e59d_hu_471e23b0a48d5633.webp 480w, https://hubojing.github.io/derived/b9d99935e59d_hu_8fe711b9b5ed1d2.webp 581w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;参数分析&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;190&#34;
+        data-flex-basis=&#34;457px&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h3 id=&#34;跳数自动化&#34;&gt;跳数自动化
-&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/images/LSTPM_LSTM%e5%af%b9%e6%af%94.png&#34;
-	
-	
-	
-	loading=&#34;lazy&#34;
-	
-		alt=&#34;LSTM对比&#34;
-	
-	
-&gt;&lt;/p&gt;
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://hubojing.github.io/derived/c8598f3fdc78.png&#34;
+    width=&#34;588&#34;
+    height=&#34;307&#34;
+    srcset=&#34;https://hubojing.github.io/derived/c8598f3fdc78_hu_366c2d2e94147a9.webp 480w, https://hubojing.github.io/derived/c8598f3fdc78_hu_234b2ebd36ce82ac.webp 588w&#34;
+    loading=&#34;lazy&#34;
+    alt=&#34;LSTM对比&#34;
+    
+        class=&#34;gallery-image&#34;
+        data-flex-grow=&#34;191&#34;
+        data-flex-basis=&#34;459px&#34;
+    
+&gt;
+&lt;/p&gt;
 &lt;h1 id=&#34;贡献点&#34;&gt;贡献点
 &lt;/h1&gt;&lt;ol&gt;
 &lt;li&gt;提出LSTPM框架解决上述存在的问题。&lt;/li&gt;

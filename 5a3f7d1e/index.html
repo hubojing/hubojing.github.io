@@ -701,20 +701,19 @@ DeepSeek 2025</p>
 </h2><p>本文介绍了我们第一代生成式推理模型，DeepSeek-R1-Zero和DeepSeek-R1。DeepSeek-R1-Zero是一个无需微调（SFT）作为初始步骤，只通过大规模强化学习（RL）来训练的模型，它展现出强大的推理能力。通过强化学习，DeepSeek-R1-Zero自然涌现出巨大能力和推理行为。然而，它存在可读性差和语言混淆的问题。为了解决这些问题并加强推理性能，我们提出DeepSeek-R1，它在强化学习前融合了多阶段训练和冷启动数据。DeepSeek-R1在推理任务上和OpenAI-o1-1217性能相当。<br>
 这两个模型已开源，并给出了从Qwen和Llama得到的6种尺寸蒸馏版本（1.5B、7B、8B、14B、32B、70B）。<br>
 开源地址：https://github.com/deepseek-ai/DeepSeek-R1<br>
-<img src="/5a3f7d1e/R1%E6%80%A7%E8%83%BD.png"
-	width="1154"
-	height="738"
-	srcset="/5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_2b01037862881c85.png 480w, /5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_dd7b3c01640ab013.png 1024w"
-	loading="lazy"
-	
-		alt="R1性能"
-	
-	
-		class="gallery-image" 
-		data-flex-grow="156"
-		data-flex-basis="375px"
-	
-></p>
+<img src="/5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_dd7b3c01640ab013.png"
+    width="1024"
+    height="655"
+    srcset="/5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_fbf576d12c815027.webp 480w, /5a3f7d1e/R1%E6%80%A7%E8%83%BD_hu_461ddf3a7f44ba62.webp 1024w"
+    loading="lazy"
+    alt="R1性能"
+    
+        class="gallery-image"
+        data-flex-grow="156"
+        data-flex-basis="375px"
+    
+>
+</p>
 <h2 id="引言">引言
 </h2><p>贡献点：</p>
 <ul>
@@ -730,19 +729,18 @@ DeepSeek 2025</p>
 为了节省强化学习的训练费用，我们采用了GRPO(Group Relative Policy Optimization)。它放弃了通常与策略模型大小相同的critic模型，而是从各组分数中估计基线。<br>
 对于每个问题q，GRPO从老策略$π_{θ_old}$中采样一组输出${o_1, o_2, &hellip;, o_G}$，然后通过最大化下列目标来优化该策略模型$π_θ$：</p>
 <p><img src="/5a3f7d1e/GRPO.png"
-	width="1022"
-	height="225"
-	srcset="/5a3f7d1e/GRPO_hu_cd7cae1cfc04fa4b.png 480w, /5a3f7d1e/GRPO_hu_9da92309fe980a23.png 1024w"
-	loading="lazy"
-	
-		alt="GRPO"
-	
-	
-		class="gallery-image" 
-		data-flex-grow="454"
-		data-flex-basis="1090px"
-	
-></p>
+    width="1022"
+    height="225"
+    srcset="/5a3f7d1e/GRPO_hu_af5a8e811cf3ff.webp 480w, /5a3f7d1e/GRPO_hu_507576637dfddd48.webp 1022w"
+    loading="lazy"
+    alt="GRPO"
+    
+        class="gallery-image"
+        data-flex-grow="454"
+        data-flex-basis="1090px"
+    
+>
+</p>
 $$A_i = \frac{r_i-mean({r_1, r_2, ..., r_G})}{std({r_1, r_2, ..., r_G})}$$<h4 id="奖励模型">奖励模型
 </h4><p>奖励是训练信号的来源，它决定了RL的优化方向。<br>
 为了训练DeepSeek-R1-Zero，我们采用了一个基于规则的奖励系统，主要由两种类型的奖励组成：</p>
@@ -776,54 +774,51 @@ $$A_i = \frac{r_i-mean({r_1, r_2, ..., r_G})}{std({r_1, r_2, ..., r_G})}$$<h4 id
 <h4 id="性能自我演化过程和顿悟时刻">性能、自我演化过程和顿悟时刻
 </h4><p>性能：
 （这个顿悟时刻写的是aha moment就很啊哈……）<br>
-<img src="/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B.png"
-	width="1160"
-	height="650"
-	srcset="/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_bbf39737b214fee9.png 480w, /5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_c8b1bbb00144931d.png 1024w"
-	loading="lazy"
-	
-		alt="训练过程"
-	
-	
-		class="gallery-image" 
-		data-flex-grow="178"
-		data-flex-basis="428px"
-	
+<img src="/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_c8b1bbb00144931d.png"
+    width="1024"
+    height="574"
+    srcset="/5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_801c8f921d4c30f.webp 480w, /5a3f7d1e/%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B_hu_204a47f302aef423.webp 1024w"
+    loading="lazy"
+    alt="训练过程"
+    
+        class="gallery-image"
+        data-flex-grow="178"
+        data-flex-basis="428px"
+    
 >
+
 自我演化过程：
-<img src="/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6.png"
-	width="1160"
-	height="636"
-	srcset="/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_54b5704169e49da2.png 480w, /5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_1b06fb5ad6b6834d.png 1024w"
-	loading="lazy"
-	
-		alt="平均回复长度"
-	
-	
-		class="gallery-image" 
-		data-flex-grow="182"
-		data-flex-basis="437px"
-	
+<img src="/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_1b06fb5ad6b6834d.png"
+    width="1024"
+    height="561"
+    srcset="/5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_a340d7d01f7f3bea.webp 480w, /5a3f7d1e/%E5%B9%B3%E5%9D%87%E5%9B%9E%E5%A4%8D%E9%95%BF%E5%BA%A6_hu_55cdb9fbdc5f99f1.webp 1024w"
+    loading="lazy"
+    alt="平均回复长度"
+    
+        class="gallery-image"
+        data-flex-grow="182"
+        data-flex-basis="438px"
+    
 >
+
 推理时间增加（平均每个token回复的时长），推理能力也增强。<br>
 其中最显著的是随着测试时间增加，复杂行为的涌现（比如反省）。这个行为是自然而然产生的，而不是显式编码导致的。
 顿悟时刻：
 模型在中间版本突然产生了顿悟。模型学会分配更多的思考时间去重新评估初始策略。<br>
 它强调了强化学习的力量和美：我们不是明确地教授模型如何解决问题，而只是为它提供正确的激励，它自主地开发先进的问题解决策略。
-<img src="/5a3f7d1e/aha%E6%97%B6%E5%88%BB.png"
-	width="1131"
-	height="709"
-	srcset="/5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_72d87f3a91cd096.png 480w, /5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_e14407a780c85c70.png 1024w"
-	loading="lazy"
-	
-		alt="aha时刻"
-	
-	
-		class="gallery-image" 
-		data-flex-grow="159"
-		data-flex-basis="382px"
-	
+<img src="/5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_e14407a780c85c70.png"
+    width="1024"
+    height="642"
+    srcset="/5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_f804b24faaa11e14.webp 480w, /5a3f7d1e/aha%E6%97%B6%E5%88%BB_hu_981574b3d163c5d7.webp 1024w"
+    loading="lazy"
+    alt="aha时刻"
+    
+        class="gallery-image"
+        data-flex-grow="159"
+        data-flex-basis="382px"
+    
 >
+
 缺点：<br>
 可读性差、语言混淆<br>
 为了解决这些问题，提出了DeepSeek-R1。</p>

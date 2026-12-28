@@ -680,16 +680,19 @@
 </h1><p>传统的CVR建模应用流行的深度学习方法，并实现最先进的性能。遇到的问题：传统的CVR模型用点击曝光的样本进行训练，同时用所有曝光的样本对整个空间进行推断。这导致样本选择偏差（sample selection bias）问题。另外还有数据稀疏的问题。本文提出ESMM(Entire Space Multi-task Model)，通过用户行为序列模式对CVR建模，比如，曝光(impression)&ndash;&gt;点击(click)&ndash;&gt;转换(conversion)。该模型直接在整个空间建模CVR，并使用了一种特征表示转移学习策略。数据集采用淘宝推荐系统，显示ESMM效果显著。本文还发布了第一个包含点击和转化标签用于CVR建模的时序样本数据集。</p>
 <p>关键词：CVR(post-click conversion rate), 多任务学习(multi-task learning), 样本选择偏差(sample selection bias), 数据稀疏(data sparsity), 全空间建模(entire-space modeling)</p>
 <h1 id="介绍-introduction">介绍 INTRODUCTION
-</h1><p><img src="/images/ESMM-f1.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="ESMM"
-	
-	
+</h1><p><img src="/derived/aef0f4cae5c7.png"
+    width="664"
+    height="396"
+    srcset="/derived/aef0f4cae5c7_hu_9132f4b15e915edb.webp 480w, /derived/aef0f4cae5c7_hu_8887c09c7307ef3.webp 664w"
+    loading="lazy"
+    alt="ESMM"
+    
+        class="gallery-image"
+        data-flex-grow="167"
+        data-flex-basis="402px"
+    
 >
+
 1）传统的CVR模型在由impression组成的数据集上训练，同时利用所有impression的样本在整个空间上进行推断。该问题（SSB）会影响训练模型的泛化性能。
 2）数据稀疏问题。在实践中，为训练CVR模型而收集的数据通常比CTR任务少得多。训练数据的稀疏性使得CVR模型拟合相当困难。</p>
 <p>以前的研究试图解决这些问题。在[5]中，建立了不同特征的分层估计量，并结合逻辑回归模型来解决直接序列问题。然而，它依赖于先验知识来构建层次结构，这在拥有数千万用户和项目的推荐系统中很难应用。过采样方法[11]复制了罕见的类别样本，这有助于减轻数据的稀疏性，但对采样率敏感。全部缺失为阴性(AMAN)应用随机抽样策略选择未点击的impression作为负样本[6]。通过引入未观察到的例子，它可以在一定程度上消除SSB问题，但会导致始终被低估的预测。无偏方法[10]通过剔除抽样从观测值中拟合真实的潜在分布，解决了CTR建模中的SSB问题。然而，当用拒绝概率划分来加权样本时，可能会遇到数值不稳定性。总之，无论是SSB还是DS问题都没有在CVR建模的场景中得到了很好的解决，上述方法都没有利用序列动作信息。</p>
@@ -706,16 +709,19 @@ pCTCVR = p(y = 1, z = 1|x)
 p(y = 1, z = 1|x) = p(y = 1|x) × p(z = 1|y = 1, x)
 &mdash;&ndash;pCTCVR&mdash;&mdash;&mdash;&mdash;pCTR&mdash;&mdash;&mdash;&ndash;pCVR&mdash;&mdash;&ndash;</p>
 <h2 id="cvr建模和挑战-cvr-modeling-and-challenges">CVR建模和挑战 CVR Modeling and Challenges
-</h2><p><img src="/images/ESMM-f2.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="ESMM架构"
-	
-	
+</h2><p><img src="/derived/9a692e47aad9.png"
+    width="667"
+    height="742"
+    srcset="/derived/9a692e47aad9_hu_3be357dffdf3bb68.webp 480w, /derived/9a692e47aad9_hu_b9666294c30fdf62.webp 667w"
+    loading="lazy"
+    alt="ESMM架构"
+    
+        class="gallery-image"
+        data-flex-grow="89"
+        data-flex-basis="215px"
+    
 >
+
 图2左边的DNN CVR建模作为基线模型，传统的CVR模型直接建模p(z = 1|y = 1, x)，使用点击的曝光样本训练模型。比如，$S_c = {(x_j, z_j)|y_j = 1}|^M_{j=1}$，M是所有曝光样本数。$S_c$是S的子集。在$S_c$中，被点击但没有被转化的样本作为负样本，被转化也被点击的样本作为正样本。
 <strong>Sample selection bias(SSB)</strong>
 通过引入一个辅助特征向量$x_c$，传统CVR做了一个近似：$p(z = 1|y = 1, x) ≈ q(z = 1|x_c)$。

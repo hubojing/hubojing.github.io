@@ -781,16 +781,19 @@ Fast Decoding</li>
 <h2 id="摘要">摘要
 </h2><p>　　自注意力的时间和空间复杂度在序列长度上是二次关系，近似注意力机制尝试在模型质量和复杂度计算中折中来解决该问题，但是经常不能实现wall-clock加速。本文认为，需要一种规范，可以根据GPU读写水平使注意力IO感知。为此，本文提出FLASHATTENTION，一种IO感知的精确注意力机制，它使用tiling技术来减少GPU HBM（high bandwidth memory）和GPU芯片内SRAM的存储读写次数。FLASHATTENTION相比标准注意力机制要减少这方面开销。</p>
 <h2 id="引言-1">引言
-</h2><p><img src="/images/FlashAttention.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="FlashAttention"
-	
-	
-><br>
+</h2><p><img src="/derived/398a956a44f2_hu_f0403ca2641471c2.png"
+    width="1024"
+    height="600"
+    srcset="/derived/398a956a44f2_hu_ba004b8ab627f69b.webp 480w, /derived/398a956a44f2_hu_7a6073defa021b2d.webp 1024w"
+    loading="lazy"
+    alt="FlashAttention"
+    
+        class="gallery-image"
+        data-flex-grow="170"
+        data-flex-basis="409px"
+    
+>
+<br>
 　　现代GPU的计算速度比存储速度快，在Transformer里的许多操作都受限于存储接入。现在的公共Python接口，比如PyTorch和Tensorflow对于内存接入没有精细化管理。本文提出FLASHATTENTION，一种计算注意力时减少内存接入操作的新注意力算法。它的目标是减少在HBM中读写的注意力矩阵。这需要
 （1）在不访问整体输入的情况下计算softmax reduction；
 （2）反向传播时不存大量中间过程的注意力矩阵。
@@ -828,16 +831,19 @@ Fast Decoding</li>
 softmax按行(row-wise)使用。
 　　标准注意力将S和P扔给HBM，这花费了$O(N^2)$存储。一般来说，N&raquo;d，比如GPT2里N=1024，d=64。大部分操作是存储密集型（比如softmax），大量的存储读写造成wall-clock时间变慢。
 　　其它操作更加加剧了这个问题，比如加在注意力矩阵的elementwise操作、加在S上的遮罩或者加在P上的dropout。为此，有很多融合几种elementwise操作的方法尝试，比如一些文献用softmax融合遮罩。
-<img src="/images/FlashAttention-StandardAttention%e4%bc%aa%e4%bb%a3%e7%a0%81.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="标准注意力伪代码"
-	
-	
-></p>
+<img src="/derived/93ce55247d74_hu_41ddf57946948408.png"
+    width="1024"
+    height="208"
+    srcset="/derived/93ce55247d74_hu_57ec1561f6b721c6.webp 480w, /derived/93ce55247d74_hu_cee5ecfb3cc5d3a4.webp 1024w"
+    loading="lazy"
+    alt="标准注意力伪代码"
+    
+        class="gallery-image"
+        data-flex-grow="492"
+        data-flex-basis="1181px"
+    
+>
+</p>
 <h2 id="flashattention">FLASHATTENTION
 </h2><p>　　两种方法：tiling和recomputation
 　　主要思路：将输入的Q、K、V分块，将它们从慢的HBM放到快的SRAM中，计算了注意力输出后再返回到各自块里。在每个快的输出相加之前，通过标准化进行缩放，最终得到结果。</p>
@@ -845,16 +851,19 @@ softmax按行(row-wise)使用。
 <li>Tiling</li>
 <li>Recomputation
 　　我们的目标之一是不要存储反向传播中间过程值$O(N^2)$。反向传播需要矩阵$S,P∈\mathbb{R}^{N×N}$来计算Q、K、V的梯度。
-<img src="/images/FlashAttention%e4%bc%aa%e4%bb%a3%e7%a0%81.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="FlashAttention伪代码"
-	
-	
-></li>
+<img src="/derived/b6b9daeb75cd_hu_a86a55095d6af5e.png"
+    width="1024"
+    height="649"
+    srcset="/derived/b6b9daeb75cd_hu_f594c0e3432aa658.webp 480w, /derived/b6b9daeb75cd_hu_43f182db44e37122.webp 1024w"
+    loading="lazy"
+    alt="FlashAttention伪代码"
+    
+        class="gallery-image"
+        data-flex-grow="157"
+        data-flex-basis="378px"
+    
+>
+</li>
 </ul>
 <h1 id="lora-low-rank-adaptation-of-large-language-models">LORA: LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS
 </h1><p>　　大模型的低秩适配器<br>
@@ -869,16 +878,19 @@ softmax按行(row-wise)使用。
 　　对比RoBERTa, DeBERTa, GPT-2, GPT-3，训练参数虽少，模型微调质量更好，更高的训练吞吐量，而且不像适配器，没有额外的推理延迟。</p>
 <h2 id="引言-2">引言
 </h2><p>　　微调会更新预训练模型的全部参数，下游任务的新模型和原模型参数一样多。许多研究者通过只更新部分参数或学习新任务的额外模块进行迁移，这样可以只保存和加载一小部分任务相关的参数即可，部署时提高了效率。但是现有方法通过延伸模型深度或者减少模型可用的序列长度会导致推理延迟。而且这些策略达不到微调的基线效果，在效率和模型质量上做了折中。<br>
-<img src="/images/LoRA.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="LoRA"
-	
-	
-></p>
+<img src="/derived/e08705e75b1d.png"
+    width="335"
+    height="365"
+    srcset="/derived/e08705e75b1d.png 335w, /derived/e08705e75b1d_hu_c714bb744df50761.webp 335w"
+    loading="lazy"
+    alt="LoRA"
+    
+        class="gallery-image"
+        data-flex-grow="91"
+        data-flex-basis="220px"
+    
+>
+</p>
 <h2 id="问题陈述">问题陈述
 </h2>$$\underset{\Phi}{max}\sum_{(x,y)∈Z}\sum^{|y|}_{t=1}log(P_{\Phi}(y_t|x,y_{<t}))$$$$\underset{\Theta}{max}\sum_{(x,y)∈Z}\sum^{|y|}_{t=1}log(P_{\Phi}(y_t|x,y<t))$$<p>
 　　本文提出了一种低秩表示来编码$△\Phi$。对于GPT-3 175B，$|\Theta|$的训练参数量是$|\Phi_0|$的0.01%。</p>
